@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+<h1>🚀 Smart Task Manager</h1>
+
+<!-- Stats -->
+<div class="stats">
+    <span>Total: {{ total }}</span>
+    <span>Completed: {{ completed }}</span>
+    <span>Pending: {{ pending }}</span>
+</div>
+
+<!-- Progress -->
+<div class="progress">
+    <div class="bar" style="width: {{ (completed/total*100) if total>0 else 0 }}%"></div>
+</div>
+
+<!-- Search (FIXED VERSION) -->
+<form method="GET">
+    <input type="text" name="search" placeholder="Search tasks...">
+    <button type="submit">Search</button>
+</form>
+
+<!-- Add Task -->
+<form action="/add" method="POST">
+    <input type="text" name="task" placeholder="Enter task..." required>
+
+    <select name="category">
+        <option>Study</option>
+        <option>Work</option>
+        <option>Personal</option>
+    </select>
+
+    <input type="date" name="due_date">
+    <button type="submit">Add</button>
+</form>
+
+<!-- Dark Mode Button -->
+<button onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+<!-- Task List -->
+<ul>
+{% for task in tasks %}
+<li class="{{ 'done' if task['status']==1 else '' }}">
+
+    <div>
+        <b>{{ task['task'] }}</b><br>
+
+        <small>
+        {{ task['category'] }} | {{ task['due_date'] }} |
+
+        {% if task['status']==1 %}
+            <span style="color:lightgreen;">Completed</span>
+        {% elif task['due_date'] and task['due_date'] < today %}
+            <span style="color:red;">Overdue</span>
+        {% else %}
+            <span style="color:orange;">Pending</span>
+        {% endif %}
+        </small>
+
+        <!-- Edit Task -->
+        <form action="/edit/{{ task['id'] }}" method="POST">
+            <input type="text" name="task" value="{{ task['task'] }}" required>
+
+            <select name="category">
+                <option {% if task['category']=="Study" %}selected{% endif %}>Study</option>
+                <option {% if task['category']=="Work" %}selected{% endif %}>Work</option>
+                <option {% if task['category']=="Personal" %}selected{% endif %}>Personal</option>
+            </select>
+
+            <input type="date" name="due_date" value="{{ task['due_date'] }}">
+            <button type="submit">Update</button>
+        </form>
+
+    </div>
+
+    <!-- Actions -->
+    <div>
+        {% if task['status']==0 %}
+        <a href="/complete/{{ task['id'] }}">✔</a>
+        {% else %}
+        <a href="/undo/{{ task['id'] }}">↩</a>
+        {% endif %}
+
+        <a href="/delete/{{ task['id'] }}">❌</a>
+    </div>
+
+</li>
+{% endfor %}
+</ul>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
